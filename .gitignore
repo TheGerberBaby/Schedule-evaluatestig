@@ -1,0 +1,12 @@
+dist/
+*.zip
+*.log
+*.tmp
+SHA256SUMS.txt
+.vscode/
+.idea/
+.DS_Store
+scratch/
+dist/backups/
+src/scripts/wizard_logs/
+src/scripts/**/wizard_logs/
