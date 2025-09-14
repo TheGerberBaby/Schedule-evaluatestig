@@ -1,0 +1,43 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sanity - Show PowerShell version
+        shell: pwsh
+        run: '$PSVersionTable | Format-List *'
+
+      - name: Build
+        shell: pwsh
+        run: .\build\build.ps1
+
+      - name: Pack
+        shell: pwsh
+        run: .\build\pack.ps1
+
+      - name: Compute outputs
+        id: artifacts
+        shell: pwsh
+        run: |
+          $Version = (Get-Content -Raw .\VERSION).Trim()
+          "zip=EvaluateStigScheduler_v$Version.zip" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "sums=SHA256SUMS.txt" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: |
+            ${{ steps.artifacts.outputs.zip }}
+            ${{ steps.artifacts.outputs.sums }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

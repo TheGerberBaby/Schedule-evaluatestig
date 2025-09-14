@@ -1,0 +1,84 @@
+{
+  "version": "1.0",
+  "description": "SelfTest configuration for EvaluateStigScheduler",
+  "tests": {
+    "T0_StaticParse": {
+      "enabled": true,
+      "description": "PowerShell AST parsing validation",
+      "expectedMinTokens": 15000,
+      "maxParseErrors": 0
+    },
+    "T1_ParamParse": {
+      "enabled": true,
+      "description": "Parameter discovery with synthetic script",
+      "expectedMinParams": 3,
+      "syntheticScriptTemplate": "param([string]$Path, [int]$Count = 10, [switch]$Force, [string[]]$Items)\nWrite-Host 'Test script'"
+    },
+    "T2_StageSingle": {
+      "enabled": true,
+      "description": "Single-file staging validation",
+      "expectedFileCount": 1,
+      "expectedActionType": "direct"
+    },
+    "T3_StageRecursive": {
+      "enabled": true,
+      "description": "Recursive directory staging with .esstageignore",
+      "expectedMinFiles": 3,
+      "expectedActionType": "runner",
+      "testStructure": {
+        "mainScript": "test_main.ps1",
+        "helperFiles": ["helper1.ps1", "helper2.ps1"],
+        "ignoreFile": ".esstageignore",
+        "ignorePatterns": ["*.tmp", "temp/"]
+      }
+    },
+    "T4_ZipOrFallback": {
+      "enabled": true,
+      "description": "Staging mode detection and file counting",
+      "expectedNonEmptyStaging": true,
+      "expectedModes": ["SingleFile", "DirectoryCopy", "ZipExtract"]
+    },
+    "T5_QuoteBuild": {
+      "enabled": true,
+      "description": "Command line quoting with complex paths",
+      "expectedFlags": ["-ExecutionPolicy", "Bypass", "-File"],
+      "testPaths": [
+        "C:\\Program Files\\Test Script.ps1",
+        "C:\\Path With Spaces & Special (Chars).ps1",
+        "C:\\测试\\script.ps1"
+      ]
+    },
+    "T6_TaskDryRun": {
+      "enabled": true,
+      "description": "Scheduler API dry run (requires admin)",
+      "requiresAdmin": true,
+      "skipIfNotAdmin": true,
+      "testTaskName": "SelfTest_DryRun_Task",
+      "cleanupRequired": true
+    }
+  },
+  "performance": {
+    "maxExecutionTimeSeconds": 5.0,
+    "minTokensPerSecond": 10000,
+    "maxMemoryUsageMB": 200,
+    "benchmarkEnabled": true
+  },
+  "reporting": {
+    "jsonReportEnabled": true,
+    "consoleOutputEnabled": true,
+    "includePerformanceMetrics": true,
+    "includeSystemInfo": false,
+    "reportRetentionDays": 30
+  },
+  "environment": {
+    "requiredPSVersion": "5.1",
+    "tempDirCleanup": true,
+    "preserveLogsOnFailure": true,
+    "verboseLogging": false
+  },
+  "customTests": {
+    "enabled": false,
+    "testDirectory": "./custom_tests",
+    "testPattern": "Test-*.ps1"
+  }
+}
